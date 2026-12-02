@@ -204,11 +204,9 @@ Filtrage par catégorie via les attributs `data-filter` et `data-category`. Les 
 
 Rendez-vous sur la page **Releases** du dépôt GitHub, téléchargez l'archive au format de votre choix, puis extrayez-la dans le dossier de votre choix :
 
-| Format | Extraction |
-|---|---|
-| `.zip` | Extraction native Windows / macOS / Linux |
-| `.tar.gz` | `tar -xzf portfolio-template-sisr.tar.gz` |
-| `.7z` | 7-Zip (Windows) ou `7z x portfolio-template-sisr.7z` |
+`.zip`
+`.tar.gz`
+`.7z`
 
 **Méthode B — Clone Git**
 
