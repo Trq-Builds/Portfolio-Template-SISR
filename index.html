@@ -1,242 +1,164 @@
 <!DOCTYPE html>
 <html lang="fr">
 
-<!--
-  ═══════════════════════════════════════════════════════════════
-  INDEX.HTML — Template Portfolio SIO SISR
-  ─────────────────────────────────────────────────────────────
-  RÔLE DE CE FICHIER :
-  Ce fichier est le "squelette" de l'application. Il définit
-  uniquement la structure HTML — aucun contenu éditorial n'est
-  écrit ici en dur.
-
-  COMMENT LE CONTENU ARRIVE DANS LA PAGE :
-  Tout le contenu visible (nom, projets, compétences…) est
-  injecté dynamiquement par assets/js/main.js au chargement.
-  main.js lit les données depuis assets/js/data.js et construit
-  le HTML à la volée.
-
-  POUR PERSONNALISER LE CONTENU : modifier uniquement data.js.
-  POUR MODIFIER LA STRUCTURE : modifier ce fichier.
-  POUR MODIFIER LE STYLE : modifier assets/css/style.css.
-
-  ARCHITECTURE DES FICHIERS :
-  ┌─────────────┐     ┌──────────┐     ┌─────────────────┐
-  │   data.js   │────▶│  main.js │────▶│   index.html    │
-  │  (contenu)  │     │(logique) │     │  (structure)    │
-  └─────────────┘     └──────────┘     └─────────────────┘
-  ═══════════════════════════════════════════════════════════════
--->
-
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#f2f2f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141418">
 
-  <title>Prénom Nom — Portfolio BTS SIO SISR</title>
-  <meta name="description"
-    content="[PLACEHOLDER] Décrivez ici votre portfolio en 150 caractères : votre spécialité, vos compétences clés et ce que le visiteur va trouver.">
+  <title>Prénom Nom · Portfolio BTS SIO SISR</title>
+  <meta name="description" content="[À personnaliser] Portfolio d'un étudiant BTS SIO SISR : parcours, stages, certifications, veille et projets. Remplacez cette description par la vôtre.">
+
+  <!-- Anti-FOUC : script externe chargé avant le CSS, compatible CSP stricte. -->
+  <script src="./assets/js/theme-init.js"></script>
+
+  <link rel="preload" href="./assets/fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="shortcut icon" id="favicon" href="./assets/images/favicon.ico" type="image/x-icon">
-
   <link rel="stylesheet" href="./assets/css/style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <link rel="preload" as="image" href="./assets/images/avatar.webp">
 </head>
 
 <body>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
 
-  <!-- ═══ SCRIPT D'AMORÇAGE DU THÈME ═══
-       Placé en tête de <body> : document.body est désormais disponible,
-       et aucun contenu visible n'est encore peint → pas de FOUC.
-       RÔLE : si l'utilisateur a déjà choisi le thème sombre (clé
-       localStorage 'theme' === 'dark'), on applique la classe
-       dark-mode AVANT le premier paint. -->
-  <script>
-    (function () {
-      if (localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-      }
-    })();
-  </script>
+  <main id="main-content">
 
-
-  <button class="theme-toggle" id="themeToggle" aria-label="Basculer entre le thème clair et sombre">
-    <span class="sun" aria-hidden="true">⚪</span>
-    <span class="moon" aria-hidden="true">⚫</span>
-  </button>
-
-  <main>
-
-    <aside class="sidebar" data-sidebar>
+    <!-- ============== SIDEBAR ============== -->
+    <aside class="sidebar">
 
       <div class="sidebar-info">
-
         <figure class="avatar-box">
-          <img src="" alt="Photo de profil" width="80" height="80">
+          <img src="./assets/images/avatar.webp" alt="Avatar" width="80" height="80" fetchpriority="high">
         </figure>
 
         <div class="info-content">
-          <h1 class="name" title="Votre nom complet"></h1>
-          <p class="title">Étudiant BTS SIO</p>
+          <h1 class="name" title="Prénom Nom">Prénom Nom</h1>
+          <p class="title">Étudiant BTS SIO SISR</p>
         </div>
 
-        <button class="info_more-btn" data-sidebar-btn>
-          <span>Contacts</span>
-          <ion-icon name="chevron-down"></ion-icon>
+        <button class="theme-toggle" id="themeToggle" aria-label="Basculer entre le thème clair et sombre" aria-pressed="false">
+          <span class="sun" aria-hidden="true">⚪</span>
+          <span class="moon" aria-hidden="true">⚫</span>
         </button>
+      </div>
 
-      </div><!-- /sidebar-info -->
+      <div class="sidebar-info_more"></div>
 
-      <div class="sidebar-info_more">
+    </aside>
 
-        <div class="separator"></div>
-
-        <ul class="contacts-list"></ul>
-
-        <div class="separator"></div>
-
-        <ul class="social-list"></ul>
-
-      </div><!-- /sidebar-info_more -->
-
-    </aside><!-- /sidebar -->
-
+    <!-- ============== MAIN CONTENT ============== -->
     <div class="main-content">
 
       <nav class="navbar">
         <ul class="navbar-list"></ul>
       </nav>
 
-      <article class="about active" data-page="about">
+      <!-- 1. À PROPOS -->
+      <article class="active" data-page="about">
         <header>
           <h2 class="h2 article-title">À propos de moi</h2>
         </header>
-        <div class="about-text"></div>
+        <div class="about-text">
+          <p>Décrivez ici votre parcours, votre formation et votre spécialité en quelques phrases.</p>
+          <p>Ajoutez un second paragraphe sur vos projets, vos centres d'intérêt techniques ou votre vision professionnelle.</p>
+        </div>
       </article>
 
-      <article class="resume" data-page="resume">
+      <!-- 2. PARCOURS -->
+      <article data-page="resume">
         <header>
           <h2 class="h2 article-title">Parcours</h2>
         </header>
 
-        <section class="timeline">
-          <div class="title-wrapper">
-            <div class="icon-box">
-              <ion-icon name="book-outline"></ion-icon>
-            </div>
-            <h3 class="h3">Formation</h3>
-          </div>
-          <ol class="timeline-list education-list"></ol>
-        </section>
+        <div class="timeline-wrapper">
+          <div class="timeline-line"></div>
+          <section class="timeline-section">
+            <h3 class="h3 section-title-inline">Formation</h3>
+            <ol class="timeline-list education-list"></ol>
+          </section>
+          <section class="timeline-section">
+            <h3 class="h3 section-title-inline">Expériences</h3>
+            <ol class="timeline-list experience-list"></ol>
+          </section>
+        </div>
 
-        <section class="timeline">
-          <div class="title-wrapper">
-            <div class="icon-box">
-              <ion-icon name="briefcase-outline"></ion-icon>
-            </div>
-            <h3 class="h3">Expériences</h3>
-          </div>
-          <ol class="timeline-list experience-list"></ol>
+        <section class="skills-section">
+          <h3 class="h3 section-title-inline">Compétences</h3>
+          <div class="skills-grid"></div>
         </section>
-
-        <section class="skill">
-          <h3 class="h3 skills-title">Compétences</h3>
-          <ul class="skills-list content-card"></ul>
-        </section>
-
       </article>
 
-      <article class="stage" data-page="stage">
+      <!-- 3. STAGE -->
+      <article data-page="stage">
         <header>
           <h2 class="h2 article-title">Stage</h2>
         </header>
         <ul class="stage-list"></ul>
       </article>
 
-      <article class="certifications" data-page="certifications">
-        <header>
-          <h2 class="h2 article-title">Certifications</h2>
-        </header>
-        <p class="section-text">
-          Certifications obtenues et en cours de préparation.
-        </p>
-        <div class="certifications-target"></div>
-      </article>
-
-      <article class="veille" data-page="veille">
+      <!-- 4. VEILLE -->
+      <article data-page="veille">
         <header>
           <h2 class="h2 article-title">Veille informatique</h2>
         </header>
-        <ul class="veille-list tools-list"></ul>
+        <div class="veille-list"></div>
       </article>
 
-      <article class="outils" data-page="outils">
+      <!-- 5. OUTILS -->
+      <article data-page="outils">
         <header>
           <h2 class="h2 article-title">Outils</h2>
         </header>
         <p class="section-text">
-          Outils et logiciels utilisés au quotidien, organisés par catégorie.
+          Outils et ressources que vous utilisez au quotidien. Remplacez cette
+          liste par vos propres outils, catégories et descriptions.
         </p>
         <div class="outils-target"></div>
       </article>
 
-      <article class="materiel" data-page="materiel">
+      <!-- 6. CERTIFICATIONS & BADGES -->
+      <article data-page="certifications">
         <header>
-          <h2 class="h2 article-title">Matériel</h2>
+          <h2 class="h2 article-title">Certifications &amp; Badges</h2>
         </header>
-        <p class="section-text">
-          Configuration matérielle et équipements utilisés.
-        </p>
-        <div class="materiel-target"></div>
+        <p class="section-text">Certifications et badges obtenus, et formations en cours de préparation. Remplacez ces exemples par vos certifications.</p>
+        <div class="certifications-target"></div>
       </article>
 
-      <article class="portfolio" data-page="portfolio">
+      <!-- 7. PORTFOLIO -->
+      <article data-page="portfolio">
         <header>
           <h2 class="h2 article-title">Portfolio</h2>
         </header>
-
-        <section class="projects">
-
+        <section>
           <ul class="filter-list"></ul>
-
           <ul class="project-list"></ul>
-
         </section>
       </article>
 
-    </div><!-- /main-content -->
-
+    </div>
   </main>
 
-  <!-- ═══ SCRIPT DE L'ÉCOUTEUR DU TOGGLE (PLACÉ ICI POUR GARANTIR L'EXISTENCE DU BOUTON) ═══ -->
-  <script>
-    (function () {
-      const toggle = document.getElementById('themeToggle');
-      if (!toggle) {
-        console.warn('Toggle button not found');
-        return;
-      }
+  <!-- Tab bar mobile (< 768px) : boutons générés par main.js. -->
+  <nav class="tab-bar" aria-label="Navigation principale">
+    <div class="tab-bar-container">
+      <div class="tab-bar-list"></div>
+    </div>
+  </nav>
 
-      toggle.addEventListener('click', function () {
-        document.body.classList.toggle('dark-mode');
-        localStorage.setItem(
-          'theme',
-          document.body.classList.contains('dark-mode') ? 'dark' : 'light'
-        );
-      });
-    })();
-  </script>
+  <noscript>
+    <div class="noscript">
+      <p><strong>JavaScript est désactivé.</strong> Ce portfolio utilise JavaScript pour afficher toutes les sections.</p>
+      <p>Activez JavaScript pour consulter le parcours, les stages, les certifications et les projets.</p>
+    </div>
+  </noscript>
 
   <script type="module" src="./assets/js/main.js"></script>
-
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
-
 </body>
 
 </html>

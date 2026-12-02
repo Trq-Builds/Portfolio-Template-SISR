@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Ajoutez votre sitemap après déploiement :
+# Sitemap: https://votre-domaine.fr/sitemap.xml

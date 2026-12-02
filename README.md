@@ -1,7 +1,7 @@
 # `  ⚫  `︲`  ⚪  ` Portfolio-Template-SISR
 
 <p align="center">
-SPA Statique · Zéro Framework
+SPA statique · zéro build · zéro dépendance runtime
 </p>
 
 <p align="center">
@@ -13,334 +13,365 @@ SPA Statique · Zéro Framework
 
 ---
 
-`  🌐  `︲**Démo Technique :** https://portfolio-template-sisr.netlify.app
+`  🌐  `︲**Démo :** à déployer — voir [Déploiement Netlify](#11-déploiement-netlify).
 
 `  🟣  `︲**Fork base :** [codewithsadee/vcard-personal-portfolio](https://github.com/codewithsadee/vcard-personal-portfolio)
 
 ---
 
-<img width="1024" height="576" alt="image" src="https://github.com/user-attachments/assets/03b6c0f5-46a9-49fd-9835-0b95a1fc5433" />
-*Image générée par IA (Nano Banana - Gemini)
+## Sommaire
+
+1. [Présentation](#1-présentation)
+2. [Contrat zéro build](#2-contrat-zéro-build)
+3. [Démarrage local](#3-démarrage-local)
+4. [Arborescence](#4-arborescence)
+5. [Personnaliser le contenu](#5-personnaliser-le-contenu)
+6. [Icônes](#6-icônes)
+7. [Thème clair / sombre](#7-thème-clair--sombre)
+8. [Navigation](#8-navigation)
+9. [Accessibilité](#9-accessibilité)
+10. [Sécurité](#10-sécurité)
+11. [Déploiement Netlify](#11-déploiement-netlify)
+12. [Migration v3 → v4](#12-migration-v3--v4)
+13. [Licence et crédits](#13-licence-et-crédits)
 
 ---
 
-## `  ⚫  `︲Présentation Générale & Objectifs
+## 1. Présentation
 
-Template de portfolio personnel pour étudiant BTS SIO option SISR (Solutions d'Infrastructure, Systèmes et Réseaux), développé entièrement sans framework. Le projet sert trois objectifs distincts :
+Template de portfolio personnel pour étudiant BTS SIO option SISR (Solutions d'Infrastructure, Systèmes et Réseaux), développé sans framework et sans étape de compilation.
 
-- **Vitrine professionnelle** : parcours, compétences, stages, certifications et productions techniques accessibles en un point unique.
-- **Démonstration technique** : architecture SPA pilotée par données, rendu DOM lazy, système de thème dual-mode  le code est la preuve de compétence.
-- **Ressource pédagogique open-source** : chaque décision d'architecture est documentée pour qu'un étudiant SISR puisse reproduire, forker et adapter le projet dans le cadre de ses activités E4/E5.
+Il sert trois objectifs :
 
-Le projet n'embarque aucune dépendance runtime. Aucun `npm install` requis pour faire tourner le site. Un navigateur suffit.
+- **vitrine professionnelle** : parcours, stages, certifications, veille, outils et projets ;
+- **démonstration technique** : SPA pilotée par les données, rendu DOM à la demande, thème clair/sombre, routing par hash ;
+- **ressource pédagogique** : une architecture lisible, commentée en français, que vous pouvez reprendre et adapter pour vos activités E4/E5.
 
----
-
-## `  ⚫  `︲Architecture & Stack Technique
-
-### Vue d'ensemble
-
-```text
-┌──────────┐      ┌──────────┐      ┌──────────┐      ┌──────────┐
-│ data.js  │ ───► │ main.js  │ ───► │   DOM    │ ◄─── │ style.css│
-│  Model   │      │Controller│      │   View   │      │ (Design) │
-└──────────┘      └──────────┘      └──────────┘      └──────────┘
-```
-
-`index.html` est un shell vide. Aucun contenu statique  tous les nœuds DOM (navbar, sidebar, sections) sont injectés au `DOMContentLoaded` depuis `data.js`.
-
-### Responsabilités des modules
-
-| Fichier | Pattern | Responsabilité |
-|---|---|---|
-| `data.js` | **Model** | Source de vérité unique : profil, parcours, outils, certifications, portfolio, veille, stage |
-| `main.js` | **Controller** | Rendu DOM, routage SPA, lazy rendering, filtres portfolio, sidebar toggle, thème dual-mode |
-
-### Patron architectural : Lazy Rendering
-
-Les sections ne sont pas rendues au chargement. `SECTION_RENDERERS` est une `Map` id → fonction. `RENDERED` est un `Set`. Au premier clic sur une nav, `renderSection(id)` vérifie le Set en O(1) avant d'injecter.
-
-```js
-// Guard O(1)  aucune re-exécution, aucune double injection
-function renderSection(id) {
-  if (RENDERED.has(id)) return;
-  RENDERED.add(id);
-  SECTION_RENDERERS[id]?.();
-}
-```
-
-Résultat : seul `about` est rendu au load. Le reste est différé jusqu'au besoin.
-
-### Infrastructure CSS
-
-- **Custom Properties** : palette dual-mode (`--bg-body`, `--text-primary`, `--brand`, `--shadow-*`)  toutes les valeurs sémantiques sont des tokens, zéro valeur hardcodée dans les règles.
-- **Dark Mode** : sélecteur `body.dark-mode` unique, swap de surface et d'ombres exclusivement. Zéro duplication de règles structurelles.
-- **Animations** : `@keyframes fade` (opacity + translateY) et `scaleUp` (transform + opacity)  exclusivement GPU-safe. Zéro `reflow`.
-- **Typographie fluide** : `clamp(min, vw, max)` sur les titres  responsive sans media query dédiée.
-- **Responsive** : Mobile-first, breakpoints consolidés à `480px / 580px / 720px / 1024px / 1250px` dans un bloc unique en fin de fichier.
-- **Sidebar sticky** : `position: sticky; top: 60px` en wide (≥1250px)  zéro JavaScript impliqué.
-
-### Infrastructure de déploiement (pertinent SISR)
-
-```text
-Poste local
-│
-├── Édition VSCodium
-├── Prévisualisation : extension Live Server (méthode recommandée)
-│     ⚠ Note : les modules ES6 (import/export) nécessitent un serveur HTTP local
-│               pour contourner la restriction CORS sur file://
-│               → utiliser : Live Server (VSCodium) ou npx serve .
-│
-└── Git Push ──► GitHub (dépôt source, versioning)
-                    │
-                    └──► Netlify (déploiement manuel par drag & drop ou CLI)
-                              │
-                              ├── CDN global (Edge Nodes distribués)
-                              ├── HTTPS automatique (Let's Encrypt)
-                              └── URL : https://votre-pseudo.netlify.app
-```
-
-**Protocole de déploiement actuel** : manuel via drag & drop Netlify après validation locale. Zéro CI/CD automatisé  déploiement déclenché intentionnellement.
+Le site est une page unique. `index.html` fournit le squelette ; `assets/js/main.js` construit les sections à partir d'`assets/js/data.js`.
 
 ---
 
-## `  ⚪  `︲Fonctionnalités Phares
+## 2. Contrat zéro build
 
-### Routage SPA sans framework
-
-Navigation entre 8 sections (`À propos`, `Parcours`, `Stage`, `Certifications`, `Veille`, `Outils`, `Matériel`, `Portfolio`) sans rechargement de page. Historique non géré (pas de `history.pushState`)  choix délibéré pour un portfolio statique sans backend.
-
-### Système de thème dual-mode
-
-Persistance via `localStorage`. Basculement de la classe `dark-mode` sur `<body>` via un script inline dans `index.html`. Transition CSS sur `background-color` et `color` à `0.35s ease`  zéro flash au rechargement.
-
-### Accordéon expandable (CSS Grid Trick)
-
-Révélation de contenu sans hauteur hardcodée :
-
-```css
-.expandable-body {
-  display: grid;
-  grid-template-rows: 0fr; /* fermé */
-  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-[data-expandable].is-open .expandable-body {
-  grid-template-rows: 1fr; /* ouvert */
-}
-```
-
-Aucun `getBoundingClientRect`, aucun `reflow` JS. Délégation d'événement unique sur le container parent  O(1) peu importe le nombre de cartes.
-
-### Filtres Portfolio
-
-Filtrage par catégorie (`Windows`, `Linux`, `Réseau`…) via `data-filter` attributes. Animation `scaleUp` à l'apparition des items  `transform + opacity` uniquement.
+- **Aucune installation n'est nécessaire** pour faire tourner le site.
+- Aucun bundler, aucun `dist/`, aucune étape de compilation.
+- Aucune dépendance runtime : pas de CDN, pas de Google Fonts, pas d'icônes distantes.
+- Les polices Poppins et le sprite d'icônes sont auto-hébergés dans `assets/`.
+- Aucun système de cache applicatif : pas de service worker, pas de `Cache-Control` explicite dans `netlify.toml`. Les assets suivent les règles par défaut de l'hébergeur.
+- Le déploiement se fait en glissant-déposant le **dossier racine** sur Netlify.
 
 ---
 
-## `  ⚫  `︲Guide de Déploiement et Configuration
+## 3. Démarrage local
 
-### Prérequis
+### Méthode recommandée : Live Server
 
-| Outil | Rôle | Requis |
-|---|---|---|
-| Navigateur moderne | Prévisualisation locale | Oui |
-| Git | Versioning et push GitHub | Oui |
-| Node.js (optionnel) | Serveur local HTTP alternatif pour modules ES6 | Optionnel |
-| Compte GitHub | Hébergement du code source | Oui |
-| Compte Netlify (gratuit) | Déploiement CDN HTTPS | Oui |
+1. Ouvrir le dossier du projet dans VSCodium ou VS Code.
+2. Clic droit sur `index.html` → **Open with Live Server**.
+3. Le navigateur s'ouvre et se rafraîchit à chaque sauvegarde.
 
-> **Note SISR** : Git n'est pas obligatoire pour démarrer. Le code source est directement téléchargeable depuis la page **Releases** du projet (voir section suivante). Git devient nécessaire uniquement si vous souhaitez versionner vos modifications et publier via GitHub.
+Live Server est nécessaire parce que les modules ES natifs (`import` / `export`) sont bloqués par la politique CORS lorsque la page est ouverte en `file://`.
 
-### 1. Récupérer le code source
-
-**Méthode A  Téléchargement direct depuis les Releases (recommandée, sans Git)**
-
-Aucun terminal requis. Rendez-vous sur la page **Releases** du dépôt GitHub, téléchargez l'archive au format de votre choix, puis extrayez-la dans le dossier de votre choix :
-
-| Format | Commande d'extraction (optionnelle) |
-|---|---|
-| `.zip` | Extraction native Windows / macOS / Linux |
-| `.tar.gz` | `tar -xzf portfolio-template-sisr.tar.gz` |
-| `.7z` | 7-Zip (Windows) ou `7z x portfolio-template-sisr.7z` |
-
-**Méthode B  Clone Git**
+### Alternatives
 
 ```bash
-git clone https://github.com/votre-pseudo/portfolio-template-sisr.git
-cd portfolio-template-sisr
-```
-
-### 2. Visualiser en local
-
-> **Méthode la plus simple : extension Live Server sur VSCodium.**
-> Ouvrir le dossier du projet dans VSCodium → clic droit sur `index.html` → **"Open with Live Server"**. Le navigateur s'ouvre automatiquement et se rafraîchit à chaque sauvegarde de fichier. Aucune commande terminal, aucune configuration supplémentaire.
-
-> **Pourquoi Live Server est obligatoire** : les modules ES6 natifs (`import/export`) sont bloqués par la politique CORS des navigateurs lorsque les fichiers sont ouverts en `file://`. Un serveur HTTP local contourne cette restriction. Live Server en est un.
-
-```bash
-# Alternative A  Node.js disponible
-npx serve .
-# → http://localhost:3000
-
-# Alternative B  Python disponible
+# Python disponible
 python -m http.server 8080
 # → http://localhost:8080
 ```
 
-### 3. Personnaliser le contenu
+---
 
-Tout le contenu est centralisé dans **`assets/js/data.js`**. Aucune modification de `main.js` ou du HTML n'est nécessaire pour adapter le portfolio.
-
-```text
-data.js
-├── profileData        → Nom, rôle, avatar, email, liens sociaux
-├── aboutData          → Texte de présentation (HTML inline autorisé)
-├── resumeData         → Formation, expériences, barres de compétences
-├── stageData          → Cartes de stage avec missions
-├── outilsData         → Catégories d'outils avec descriptions et liens
-├── certificationsData → Certifications obtenues / en cours
-├── materielData       → Setup hardware par catégorie
-├── veilleData         → Sources de veille informatique par thème
-└── portfolioData      → Projets avec image, catégorie et lien
-```
-
-### 4. Remplacer les assets
+## 4. Arborescence
 
 ```text
-assets/
-└── images/
-    ├── avatar.webp     ← Photo de profil (WebP, 150×150px minimum)
-    └── favicon.ico     ← Icône de l'onglet navigateur (.ico 32x32px)
+Portfolio-Template-SISR-main/
+├── index.html                     # squelette HTML, sans script inline
+├── README.md
+├── LICENSE
+├── netlify.toml                   # en-têtes HTTP + CSP, sans section de build
+├── robots.txt
+├── .gitignore
+└── assets/
+    ├── css/
+    │   └── style.css              # tokens, layout, composants, responsive
+    ├── js/
+    │   ├── theme-init.js          # anti-FOUC, chargé avant le CSS
+    │   ├── main.js                # rendu, routing, interactions
+    │   └── data.js                # source unique du contenu
+    ├── icons/
+    │   └── sprite.svg             # sprite Box Icons local
+    ├── fonts/
+    │   ├── poppins-300.woff2
+    │   ├── poppins-400.woff2
+    │   ├── poppins-500.woff2
+    │   └── poppins-600.woff2
+    └── images/
+        ├── avatar.webp
+        ├── favicon.ico
+        └── placeholder.svg
 ```
 
-Format recommandé pour l'avatar : `.webp`, 150×150px minimum, fond transparent ou uni.
+Responsabilités :
 
-### 5. Déployer sur Netlify
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Structure, repli sans JavaScript, points d'ancrage du rendu |
+| `assets/js/data.js` | **Tout** le contenu éditorial |
+| `assets/js/main.js` | Renderers, routing, thème, erreurs, filtres |
+| `assets/js/theme-init.js` | Applique le thème avant le premier paint |
+| `assets/css/style.css` | Design system et responsive |
 
-**Méthode manuelle (drag & drop)**
+---
 
-1. Se connecter sur [app.netlify.com](https://app.netlify.com)
-2. Aller dans "Sites" → "Add new site" → "Deploy manually"
-3. Glisser-déposer le dossier racine du projet
-4. URL générée automatiquement  personnalisable dans les paramètres du site
+## 5. Personnaliser le contenu
 
-**Méthode CLI**
+Tout le contenu rendu par JavaScript est dans **`assets/js/data.js`**. Aucune modification de `main.js` n'est nécessaire pour adapter le portfolio.
+
+### Ce qui reste dans index.html
+
+Pour le référencement, les aperçus sociaux et les visiteurs sans JavaScript, ces éléments statiques doivent être édités dans `index.html` :
+
+- `<title>` et `<meta name="description">` ;
+- `meta name="theme-color"` ;
+- le nom/rôle de secours de la carte profil et l'avatar initial ;
+- le texte de repli de la section À propos ;
+- le bloc `<noscript>`.
+
+`data.js` prend le relais dès que JavaScript est actif, mais il ne met pas à jour ces balises statiques. Pour les aperçus sociaux, ajoutez vos balises Open Graph / Twitter dans `index.html` : elles ne sont pas générées par `data.js`.
+
+Les champs marqués **optionnel** peuvent être vides ou absents. Les tableaux vides masquent leur bloc.
+
+### `profileData`
+
+| Champ | Rôle |
+|---|---|
+| `name` | Nom affiché dans la carte profil |
+| `role` | Sous-titre (ex. « Étudiant BTS SIO SISR ») |
+| `email` | Email cliquable ; vide = contact masqué |
+| `avatar` | Avatar clair (chemin local) |
+| `avatarDark` | Avatar sombre optionnel |
+| `favicon` | Favicon clair |
+| `faviconDark` | Favicon sombre optionnel |
+| `cv` | Chemin du PDF ; vide = bouton CV masqué |
+| `socials` | Tableau `{ icon, label, link }` |
+
+### `aboutData`
+
+| Champ | Rôle |
+|---|---|
+| `tagline` | Paragraphe d'accroche |
+| `stack` | Pills de technologies |
+| `ctas` | Boutons `{ label, href, icon, variant, download, external }` |
+| `cards` | Trois cartes `{ icon, title, text }` |
+
+### `resumeData`
+
+- `education[]` : `{ school, subtitle, location, date, desc, tags }`
+- `experience[]` : `{ title, subtitle, date, desc, tags }`
+- `skills[]` : `{ key, label, items: [{ name, icon, level }] }`
+
+### Stage
+
+- `stageData[]` : `{ company, role, date, diploma, badge, missions: [{ category, icon, items }], techStack }`
+
+### `outilsData`
+
+```js
+{
+  title: "Catégorie",
+  icon: "wrench",
+  items: [
+    {
+      name: "Nom",
+      badge: "Open-Source",     // optionnel
+      icon: "code",
+      description: "Description.",
+      link: "https://exemple.com",
+      image: ""                 // optionnel : bannière image
+    }
+  ]
+}
+```
+
+### `certificationsData`
+
+```js
+{
+  name: "Nom",
+  issuer: "Organisme",
+  logo: { type: "icon", icon: "certifications" }, // ou text / tool
+  status: "obtenu",          // ou "en_cours"
+  kind: "certification",     // ou "badge"
+  date: "2026",
+  description: "Description.",
+  tags: ["Tag"],
+  link: "https://exemple.com",
+  linkLabel: "Voir le cours",
+  badgeLink: "",             // optionnel
+  badgeLinkLabel: "Voir le badge"
+}
+```
+
+### Veille
+
+- `veilleTopics[]` : `{ tag, date, name, tech, description, link }`
+- `veilleSources[]` : `{ name, description, link, favicon }` — `favicon` vide = icône `rss`.
+
+### `portfolioData`
+
+```js
+{
+  title: "Projet",
+  category: "Linux",
+  desc: "Description.",
+  tags: ["Debian", "Nginx"],
+  link: "https://github.com/...",
+  icon: "linux",       // optionnel
+  image: ""            // optionnel : capture locale
+}
+```
+
+Les filtres sont générés automatiquement : `Tout` + catégories dédupliquées dans l'ordre d'apparition.
+
+---
+
+## 6. Icônes
+
+Les icônes sont des symboles SVG dans `assets/icons/sprite.svg`, référencés par `#bx-<nom>`.
+
+- `main.js` utilise `_icon("nom")` pour produire `<svg><use href="...#bx-nom"/></svg>` ; `_icon("nom", true)` ajoute la classe `tool-svg` pour les icônes d'outils (30 px).
+- Le sprite contient 26 symboles, tous utilisés : `user`, `formation`, `experience`, `certifications`, `rss`, `wrench`, `cpu`, `server`, `headset`, `code`, `documentation_et_organisation`, `logo-github`, `logo_mail`, `download`, `reseau_et_internet`, `intelligence_artificielle`, `windows`, `linux`, `virtu`, `shield`, `video`, `en_cours`, `chevron-down`, `x`, `open-outline`, `youtube`.
+- Pour ajouter une icône, ajoutez un `<symbol id="bx-mon-icone" viewBox="0 0 24 24">…</symbol>` dans le sprite, puis utilisez `"mon-icone"` dans `data.js`.
+
+Aucun cache explicite n'est configuré : après un redéploiement, les assets suivent les règles par défaut de l'hébergeur et du navigateur.
+
+---
+
+## 7. Thème clair / sombre
+
+- `assets/js/theme-init.js` s'exécute **avant le CSS** : il lit `localStorage.theme` et applique `dark-mode` sur `<html>`.
+- Au premier chargement, si aucune préférence n'est stockée, `prefers-color-scheme` est respecté.
+- Le bouton `#themeToggle` bascule la classe, persiste le choix et met à jour `aria-pressed`.
+- Le thème est porté par `:root.dark-mode` : la scrollbar, l'overscroll et `color-scheme` suivent.
+- `avatarDark` et `faviconDark` sont optionnels : s'ils sont renseignés, ils remplacent l'avatar et le favicon en mode sombre.
+
+Pour forcer le thème clair par défaut, remplacez la condition `prefers-color-scheme` par `false` dans `theme-init.js`.
+
+---
+
+## 8. Navigation
+
+- Routing par hash : `#about`, `#resume`, `#stage`, `#certifications`, `#veille`, `#outils`, `#portfolio`.
+- Les liens profonds fonctionnent : ouvrir `…/#stage` affiche directement la section Stage.
+- Le bouton Retour / Avant du navigateur restaure la section via `popstate`.
+- Le titre du document change à chaque section.
+- Sur mobile (< 768 px), une tab bar fixe propose 4 onglets principaux et un menu « Plus ».
+- Les sections sont rendues à la demande. Une erreur de données affiche « Contenu invalide. » et le détail « Vérifiez les données de cette section dans data.js… » ; une erreur de chargement asynchrone affiche « Impossible de charger cette section. » avec un bouton « Réessayer ».
+
+Pour ajouter une section : ajoutez une entrée dans `SECTIONS` (`main.js`), un `article[data-page]` dans `index.html`, et un renderer dans `SECTION_RENDERERS`.
+
+---
+
+## 9. Accessibilité
+
+- Lien d'évitement « Aller au contenu ».
+- `:focus-visible` global sur les liens, boutons, `summary` et éléments tabbables.
+- `aria-current="page"` sur la navigation active.
+- `aria-expanded` synchronisé sur le menu « Plus ».
+- `aria-pressed` synchronisé sur les filtres du portfolio et le bouton de thème.
+- `prefers-reduced-motion` : animations et transitions coupées.
+- Menu « Plus » fermable avec `Échap`, clic extérieur ou sélection d'un lien.
+- Repli `<noscript>` lisible dans `index.html`.
+
+---
+
+## 10. Sécurité
+
+- **CSP stricte** dans `netlify.toml` : `default-src 'self'` ; `script-src 'self'` ; `style-src 'self'` ; `img-src 'self'` ; `font-src 'self'` ; `connect-src 'self'` ; `object-src 'none'` ; `frame-ancestors 'none'` ; `base-uri 'self'` ; `form-action 'none'` ; `upgrade-insecure-requests`.
+- Aucun script inline dans `index.html` : le thème est initialisé par `theme-init.js`, un fichier local.
+- `escapeHTML()` échappe tous les champs éditoriaux.
+- `safeUrl()` n'autorise que `http(s)`, `mailto`, les ancres et les chemins locaux ; `javascript:`, `data:` et `//` sont rejetés.
+- Les images manquantes sont remplacées une seule fois par `assets/images/placeholder.svg`, sans requête externe.
+- Aucun cache applicatif explicite : pas de service worker, pas de `Cache-Control` dans `netlify.toml` ; seuls les en-têtes HTTP (sécurité et indexation) sont conservés.
+- En-têtes Netlify : `X-Robots-Tag`, HSTS, COOP, CORP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`.
+
+Après déploiement, vérifiez la CSP :
 
 ```bash
-npm install -g netlify-cli
-netlify login
-netlify deploy --prod --dir .
-```
-
-## `  ⚪  `︲Workflow OpenCode  Modifications sans terminal
-
-> OpenCode est un agent de développement IA qui opère directement sur les fichiers du projet. Il permet de modifier, d'étendre et de déboguer le portfolio en langage naturel, sans manipuler le code manuellement.
-
-### Setup minimal
-
-**1. Télécharger OpenCode**
-
-Se rendre sur le site officiel d'OpenCode et télécharger l'installeur graphique correspondant au système d'exploitation (Windows, macOS ou Linux).
-
-**2. Installer et ouvrir le projet**
-
-Lancer l'exécutable téléchargé et suivre les étapes d'installation. Une fois l'application ouverte, pointer vers le dossier du projet extrait depuis l'archive téléchargée dans les **Releases** (`.zip`, `.7z` ou `.tar.gz`). Aucune commande terminal, aucun clone Git requis.
-
-OpenCode indexe automatiquement les fichiers du dossier ouvert. Aucune configuration supplémentaire n'est requise pour ce projet.
-
-### Exemples de requêtes
-
-```text
-# Ajouter un projet au portfolio
-"Ajoute un projet dans portfolioData avec le titre 'Mise en place VLAN',
- la catégorie 'Réseau', l'image assets/images/projets/vlan.webp
- et le lien https://github.com/votre-pseudo/vlan-project"
-
-# Modifier le profil
-"Remplace le nom dans profileData par 'Jean Dupont' et l'email
- par jean.dupont@exemple.com"
-
-# Ajouter une certification
-"Ajoute une certification obtenue dans certificationsData :
- nom 'Cisco CCNA', émetteur 'Cisco', date '2025',
- description 'Certification réseau niveau associé'"
-
-# Ajouter une section de veille
-"Ajoute une nouvelle catégorie dans veilleData avec le titre
- 'Virtualisation', l'icône 'cube-outline', et un premier item
- nommé 'Proxmox VE' pointant vers https://www.proxmox.com"
-```
-
-### Règles à transmettre à OpenCode pour ce projet
-
-Coller ces contraintes en début de session pour aligner OpenCode avec l'architecture du projet :
-
-```text
-Règles du projet :
-- Toute donnée va exclusivement dans assets/js/data.js. Ne jamais hardcoder
-  de contenu dans main.js ou index.html.
-- Ne jamais utiliser de valeurs CSS en dur pour les couleurs, espacements
-  ou rayons. Utiliser uniquement les variables --* définies dans :root.
-- Toute animation doit n'affecter que transform et/ou opacity.
-- Tout accès DOM doit être gardé par optional chaining (?.) ou un guard if.
+curl -I https://votre-site.netlify.app/
 ```
 
 ---
 
-## `  ⚪  `︲Workflow Claude  Modifications et nouvelles fonctionnalités
+## 11. Déploiement Netlify
 
-> Claude peut être utilisé directement depuis [claude.ai](https://claude.ai) pour modifier le portfolio, intégrer de nouveaux projets ou implémenter de nouvelles fonctionnalités. La fonctionnalité **Projets** permet de connecter le dépôt GitHub directement à Claude, lui fournissant automatiquement tout le contexte technique nécessaire.
+### Glisser-déposer
 
-### Méthode : Claude Projects + connexion GitHub
+1. Se connecter sur [app.netlify.com](https://app.netlify.com).
+2. **Sites** → **Add new site** → **Deploy manually**.
+3. Glisser-déposer le **dossier racine** du projet (celui qui contient `index.html`).
+4. Netlify lit `netlify.toml` pour les en-têtes et publie le site.
 
-**1. Créer un Projet dans Claude**
+Ne déposez pas un dossier `dist/` : la template n'en produit pas.
 
-Sur [claude.ai](https://claude.ai), aller dans "Projets" → "Nouveau projet". Nommer le projet (ex : `Portfolio-Dev`).
+### Via Git
 
-**2. Connecter le dépôt GitHub**
+1. Pousser le dépôt sur GitHub.
+2. Sur Netlify, **Add new site** → **Import an existing project**.
+3. Sélectionner le dépôt, laisser la commande de build vide et publier la racine.
 
-Dans le panneau latéral du projet, ouvrir la section **Project Knowledge** → cliquer sur "+" → sélectionner **GitHub**. Authentifier le compte GitHub via le flux OAuth si ce n'est pas déjà fait, puis rechercher et connecter le dépôt du portfolio.
+### Contrôles avant release
 
-Cette connexion donne à Claude les droits de **lecture** sur l'ensemble des fichiers du projet  `data.js`, `main.js`, `style.css`, `index.html`. Claude dispose ainsi automatiquement de tout le contexte architectural nécessaire pour répondre avec précision, sans qu'il soit nécessaire de coller le contenu des fichiers dans chaque message.
+- Aucun `package.json`, `dist/` ni `tests/` dans le dossier.
+- `netlify.toml` ne contient aucun `Cache-Control`.
+- Chaque symbole de `assets/icons/sprite.svg` est référencé par `data.js` ou `main.js`.
+- Les 7 sections s'ouvrent sans erreur console, en clair et en sombre.
+- Le contenu de `data.js`, du README et de `index.html` ne contient plus de données personnelles.
 
-> **Limitation technique  lecture seule** : Claude ne peut pas écrire directement dans les fichiers ni pousser (`push`) de modifications sur le dépôt. Les suggestions de code retournées par Claude doivent être copiées manuellement et appliquées dans l'éditeur (VSCodium), puis sauvegardées  Live Server rafraîchit automatiquement.
+### Vérifications
 
-### Cas d'usage typiques
+- Le déploiement passe en **Published**.
+- `curl -I https://votre-site.netlify.app/` contient `Content-Security-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`.
+- Aucune requête vers un CDN dans l'onglet Réseau.
+- Le mode sombre persiste après rechargement.
 
-| Objectif | Instruction type |
+---
+
+## 12. Migration v3 → v4
+
+La v4 est une rupture de schéma. Table de correspondance :
+
+| v3 | v4 |
 |---|---|
-| Ajouter un projet portfolio | "Ajoute un projet dans portfolioData : titre 'Mise en place VLAN', catégorie 'Réseau', image assets/images/projets/vlan.webp, lien https://github.com/votre-pseudo/vlan" |
-| Ajouter une certification | "Ajoute une certification obtenue dans certificationsData : nom 'Cisco CCNA', émetteur 'Cisco', date '2025'" |
-| Modifier le texte À propos | "Réécris aboutData.text avec ces informations : …" |
-| Ajouter une compétence | "Ajoute la compétence 'Virtualisation' à 65% dans resumeData.skills" |
-| Implémenter une nouvelle fonctionnalité | Décrire le comportement attendu  Claude lit les fichiers concernés via la connexion GitHub et retourne le delta à appliquer |
+| `profileData.avatar` (chaîne) | conservé ; `avatarDark` optionnel |
+| `socials[].icon` Ionicons | nom de symbole sprite `#bx-*` |
+| Ancien bloc `aboutData` | `tagline` + `stack` + `ctas` + `cards` |
+| `resumeData.skills[].percent` | `skills[].items[].level` (pills) |
+| `stageData[].missions` (chaînes) | groupes `{ category, icon, items }` |
+| `stageData[].image` | supprimé (DA portfolio) |
+| `outilsData[].items[].image` (accordéon) | `image` optionnelle en bannière |
+| `certificationsData` catégories | liste plate + `status` + `kind` + `logo` |
+| `veilleData` catégories | `veilleTopics` + `veilleSources` |
+| `portfolioData[].image` obligatoire | `image` optionnelle ; `desc`, `tags`, `icon` ajoutés |
+| Sidebar accordéon | sidebar toujours ouverte |
+| Thème `body.dark-mode` | thème `:root.dark-mode` |
+| 8 liens navbar mobile | tab bar 4 + « Plus » |
+| Scripts inline | `theme-init.js` externe, CSP stricte |
+| Google Fonts / unpkg Ionicons | Poppins + sprite locaux |
 
-### Règles à transmettre à Claude pour ce projet
+Pour migrer :
 
-Coller ce bloc en début de conversation pour aligner Claude avec l'architecture du projet :
-
-```text
-Règles du projet :
-- Toute donnée va exclusivement dans assets/js/data.js. Ne jamais hardcoder
-  de contenu dans main.js ou index.html.
-- Ne jamais utiliser de valeurs CSS en dur pour les couleurs, espacements
-  ou rayons. Utiliser uniquement les variables --* définies dans :root.
-- Toute animation doit n'affecter que transform et/ou opacity (GPU-safe).
-- Tout accès DOM doit être gardé par optional chaining (?.) ou un guard if.
-- Tout nouveau listener sur un NodeList doit utiliser la délégation
-  d'événement sur le parent, pas une boucle d'attachement.
-```
+1. Copier vos anciennes données dans les nouveaux exports de `data.js`.
+2. Remplacer les noms d'icônes Ionicons par les noms du sprite.
+3. Convertir les missions de stage en groupes `{ category, icon, items }`.
+4. Séparer `veilleData` en `veilleTopics` et `veilleSources`.
 
 ---
 
-## `  ⚫  `︲Stack & Outils
+## 13. Licence et crédits
 
-```
-Frontend    : HTML5 · CSS3 Custom Properties · JS ES6+ Modules (import/export natif)
-Animations  : CSS @keyframes (transform + opacity  GPU-safe uniquement)
-Icons       : Ionicons 5.5.2 (ESM, chargé via unpkg CDN)
-Fonts       : Google Fonts  Poppins (300/400/500/600)
-Hosting     : Netlify (Manual Deploy  HTTPS  CDN Edge)
-Versioning  : GitHub
-```
----
+- **Licence :** MIT — voir [LICENSE](LICENSE).
+- **Base d'origine :** [codewithsadee/vcard-personal-portfolio](https://github.com/codewithsadee/vcard-personal-portfolio).
+- **Police :** Poppins, auto-hébergée.
+- **Icônes :** sprite local dérivé de Box Icons.
