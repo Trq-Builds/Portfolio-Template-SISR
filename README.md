@@ -15,8 +15,6 @@ SPA Statique · Zéro Framework · Zéro Build
 
 `  🌐  `︲**Démo Technique :** https://portfolio-template-sisr.netlify.app
 
-> La démo publique doit être redéployée avec cette version. L'URL restera la même.
-
 `  🟣  `︲**Fork base :** [codewithsadee/vcard-personal-portfolio](https://github.com/codewithsadee/vcard-personal-portfolio)
 
 ---
